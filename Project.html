@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MatindoQuiz - Matematika &amp; Bahasa Indonesia SMK</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --card: #1e2436;
+    --border: #2a3050;
+    --accent-math: #38bdf8;
+    --accent-indo: #fb923c;
+    --accent-green: #4ade80;
+    --accent-red: #f87171;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --heading: #ffffff;
+    --radius: 16px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(56,189,248,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,189,248,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(15,17,23,0.88);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 clamp(16px, 4vw, 48px);
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px; gap: 12px;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem; font-weight: 800;
+    background: linear-gradient(90deg, var(--accent-math), var(--accent-indo));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px; white-space: nowrap;
+  }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  nav button {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); padding: 6px 14px; border-radius: 99px;
+    font-family: inherit; font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; transition: all .2s; white-space: nowrap;
+  }
+  nav button:hover, nav button.active {
+    background: var(--accent-math); border-color: var(--accent-math); color: #000;
+  }
+
+  /* ── HERO ── */
+  #page-home { position: relative; z-index: 1; }
+  .hero {
+    text-align: center;
+    padding: clamp(60px, 10vw, 120px) clamp(16px, 5vw, 64px) 80px;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(56,189,248,.15), rgba(251,146,60,.15));
+    border: 1px solid rgba(56,189,248,.3);
+    color: var(--accent-math); font-size: 0.76rem; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    padding: 6px 18px; border-radius: 99px; margin-bottom: 28px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    font-weight: 800; color: var(--heading);
+    line-height: 1.08; letter-spacing: -2px; margin-bottom: 20px;
+  }
+  .hero h1 span.math { color: var(--accent-math); }
+  .hero h1 span.indo { color: var(--accent-indo); }
+  .hero p { max-width: 540px; margin: 0 auto 40px; color: var(--muted); font-size: 1.05rem; line-height: 1.7; }
+  .hero-ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent-math), #818cf8);
+    color: #000; font-family: inherit; font-weight: 700;
+    font-size: 0.95rem; padding: 14px 32px; border-radius: 99px;
+    border: none; cursor: pointer; transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 4px 20px rgba(56,189,248,.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(56,189,248,.5); }
+  .btn-outline {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border); font-family: inherit;
+    font-weight: 600; font-size: 0.95rem; padding: 14px 32px;
+    border-radius: 99px; cursor: pointer; transition: all .2s;
+  }
+  .btn-outline:hover { border-color: var(--accent-indo); color: var(--accent-indo); }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    display: flex; justify-content: center; gap: clamp(24px, 5vw, 64px);
+    padding: 32px 16px;
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent-math), var(--accent-indo));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .stat-label { color: var(--muted); font-size: 0.8rem; font-weight: 600; margin-top: 2px; }
+
+  /* ── QUIZ START BANNER ── */
+  .quiz-start-banner {
+    position: relative; z-index: 1;
+    margin: 0 clamp(16px, 5vw, 64px) 60px;
+    background: linear-gradient(135deg, rgba(56,189,248,.08), rgba(251,146,60,.08));
+    border: 1px solid rgba(56,189,248,.2); border-radius: 20px;
+    padding: clamp(32px, 5vw, 56px); text-align: center;
+  }
+  .quiz-start-banner h2 {
+    font-family: 'Syne', sans-serif; font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 800; color: var(--heading); margin-bottom: 10px;
+  }
+  .quiz-start-banner p { color: var(--muted); margin-bottom: 28px; font-size: 0.92rem; line-height: 1.6; }
+  .quiz-info-pills { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 28px; }
+  .pill {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 99px; padding: 6px 16px;
+    font-size: 0.8rem; font-weight: 600; color: var(--muted);
+  }
+
+  /* ── TOPIC LIST PAGE ── */
+  .section { position: relative; z-index: 1; padding: clamp(40px, 6vw, 80px) clamp(16px, 5vw, 64px); }
+  .section-header { margin-bottom: 40px; }
+  .section-header h2 {
+    font-family: 'Syne', sans-serif; font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 800; color: var(--heading); letter-spacing: -1px;
+  }
+  .section-header p { color: var(--muted); margin-top: 8px; font-size: 0.95rem; }
+  .section-tag {
+    display: inline-block; font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 99px; margin-bottom: 12px;
+  }
+  .tag-math { background: rgba(56,189,248,.12); color: var(--accent-math); border: 1px solid rgba(56,189,248,.25); }
+  .tag-indo { background: rgba(251,146,60,.12); color: var(--accent-indo); border: 1px solid rgba(251,146,60,.25); }
+
+  /* ── TOPIC CARDS (clickable list) ── */
+  .topic-grid { display: grid; gap: 12px; }
+  .topic-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    cursor: pointer;
+    transition: border-color .2s, transform .2s, box-shadow .2s;
+  }
+  .topic-card:hover { border-color: var(--accent-math); transform: translateY(-2px); box-shadow: 0 6px 24px rgba(56,189,248,.12); }
+  .topic-card.indo:hover { border-color: var(--accent-indo); box-shadow: 0 6px 24px rgba(251,146,60,.12); }
+  .topic-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 24px; user-select: none; gap: 12px;
+  }
+  .topic-head-left { display: flex; align-items: center; gap: 14px; }
+  .topic-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .topic-icon svg { width: 20px; height: 20px; }
+  .icon-math { background: rgba(56,189,248,.12); color: var(--accent-math); }
+  .icon-indo { background: rgba(251,146,60,.12); color: var(--accent-indo); }
+  .topic-title { font-weight: 700; font-size: 0.95rem; color: var(--heading); }
+  .topic-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .topic-arrow {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; color: var(--muted);
+    transition: background .2s, color .2s, transform .2s;
+  }
+  .topic-arrow svg { width: 14px; height: 14px; }
+  .topic-card:hover .topic-arrow { background: var(--accent-math); color: #000; border-color: var(--accent-math); transform: translateX(2px); }
+  .topic-card.indo:hover .topic-arrow { background: var(--accent-indo); color: #000; border-color: var(--accent-indo); }
+
+  /* ── TOPIC DETAIL PAGE ── */
+  #page-detail { display: none; position: relative; z-index: 1; }
+  .detail-wrapper {
+    max-width: 860px; margin: 0 auto;
+    padding: clamp(32px, 5vw, 64px) clamp(16px, 5vw, 48px);
+  }
+  .back-bar {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 36px;
+  }
+  .btn-back {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); font-family: inherit; font-size: 0.85rem; font-weight: 600;
+    padding: 9px 20px; border-radius: 99px; cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-back svg { width: 14px; height: 14px; }
+  .btn-back:hover { border-color: var(--accent-math); color: var(--accent-math); background: rgba(56,189,248,.06); }
+  .btn-back.indo:hover { border-color: var(--accent-indo); color: var(--accent-indo); background: rgba(251,146,60,.06); }
+  .back-breadcrumb { font-size: 0.8rem; color: var(--muted); }
+  .back-breadcrumb span { color: var(--heading); font-weight: 600; }
+
+  .detail-hero {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: clamp(28px, 4vw, 44px);
+    margin-bottom: 28px;
+    box-shadow: var(--shadow);
+  }
+  .detail-hero-top {
+    display: flex; align-items: flex-start; gap: 18px; margin-bottom: 20px;
+  }
+  .detail-icon {
+    width: 56px; height: 56px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .detail-icon svg { width: 26px; height: 26px; }
+  .detail-icon.math { background: rgba(56,189,248,.15); color: var(--accent-math); }
+  .detail-icon.indo { background: rgba(251,146,60,.15); color: var(--accent-indo); }
+  .detail-hero h1 {
+    font-family: 'Syne', sans-serif; font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 800; color: var(--heading); letter-spacing: -1px;
+    margin-bottom: 6px;
+  }
+  .detail-hero .detail-sub { color: var(--muted); font-size: 0.88rem; }
+  .detail-divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  .detail-body { animation: fadeIn .3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .detail-body h3 {
+    color: var(--heading); font-size: 1.05rem; font-weight: 700;
+    margin: 28px 0 10px;
+  }
+  .detail-body h3:first-child { margin-top: 0; }
+  .detail-body p { color: #9ca3af; font-size: 0.9rem; line-height: 1.85; margin-bottom: 12px; }
+  .formula-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-left: 3px solid var(--accent-math);
+    border-radius: 8px; padding: 16px 20px; margin: 14px 0;
+    font-family: 'Courier New', monospace; font-size: 0.88rem; color: var(--accent-math);
+    line-height: 1.75; white-space: pre-wrap;
+  }
+  .formula-box.indo { border-left-color: var(--accent-indo); color: var(--accent-indo); }
+  .example-box {
+    background: rgba(74,222,128,.05); border: 1px solid rgba(74,222,128,.2);
+    border-radius: 8px; padding: 16px 20px; margin: 14px 0;
+    font-size: 0.88rem; line-height: 1.8; color: #b7f5c8;
+  }
+  .example-box strong { color: var(--accent-green); display: block; margin-bottom: 6px; }
+  .detail-footer {
+    margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--border);
+    display: flex; gap: 12px; flex-wrap: wrap;
+  }
+
+  /* ── QUIZ PAGE ── */
+  #page-quiz { display: none; position: relative; z-index: 1; }
+  .quiz-wrapper {
+    max-width: 760px; margin: 0 auto;
+    padding: clamp(32px, 5vw, 64px) clamp(16px, 4vw, 32px);
+  }
+  .quiz-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 32px; flex-wrap: wrap; gap: 12px;
+  }
+  .quiz-meta { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+  .quiz-meta span { color: var(--heading); font-weight: 700; }
+  .score-badge {
+    background: rgba(74,222,128,.1); border: 1px solid rgba(74,222,128,.25);
+    color: var(--accent-green); padding: 6px 16px; border-radius: 99px;
+    font-size: 0.82rem; font-weight: 700;
+  }
+  .progress-bar {
+    width: 100%; height: 6px; background: var(--border);
+    border-radius: 99px; margin-bottom: 32px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-math), var(--accent-indo));
+    border-radius: 99px; transition: width .4s ease; width: 0%;
+  }
+  .question-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: clamp(24px, 4vw, 36px);
+    box-shadow: var(--shadow); animation: slideIn .35s ease;
+  }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .q-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.74rem; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; padding: 4px 12px; border-radius: 99px; margin-bottom: 18px;
+  }
+  .q-badge.math { background: rgba(56,189,248,.1); color: var(--accent-math); border: 1px solid rgba(56,189,248,.2); }
+  .q-badge.indo { background: rgba(251,146,60,.1); color: var(--accent-indo); border: 1px solid rgba(251,146,60,.2); }
+  .question-text {
+    font-size: clamp(1rem, 2.5vw, 1.15rem); font-weight: 600;
+    color: var(--heading); line-height: 1.6; margin-bottom: 28px;
+  }
+  .options-grid { display: grid; gap: 10px; }
+  .option-btn {
+    background: var(--surface); border: 1.5px solid var(--border);
+    color: var(--text); text-align: left; padding: 14px 20px; border-radius: 12px;
+    font-family: inherit; font-size: 0.9rem; font-weight: 500;
+    cursor: pointer; transition: all .2s;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent-math); color: var(--heading);
+    background: rgba(56,189,248,.05); transform: translateX(4px);
+  }
+  .option-btn .opt-letter {
+    width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+    background: var(--border); display: flex; align-items: center;
+    justify-content: center; font-size: 0.78rem; font-weight: 700; color: var(--muted);
+    transition: all .2s;
+  }
+  .option-btn:hover:not(:disabled) .opt-letter { background: var(--accent-math); color: #000; }
+  .option-btn.correct { border-color: var(--accent-green); background: rgba(74,222,128,.08); color: var(--accent-green); }
+  .option-btn.correct .opt-letter { background: var(--accent-green); color: #000; }
+  .option-btn.wrong   { border-color: var(--accent-red);   background: rgba(248,113,113,.08); color: var(--accent-red); }
+  .option-btn.wrong .opt-letter   { background: var(--accent-red);   color: #000; }
+  .option-btn:disabled { cursor: default; }
+
+  /* keyboard shortcut hint */
+  .kbd-hint {
+    margin-top: 14px; text-align: center;
+    font-size: 0.76rem; color: var(--muted); display: flex;
+    align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+  }
+  .kbd {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 5px; padding: 2px 7px; font-size: 0.72rem;
+    font-family: 'Courier New', monospace; font-weight: 700; color: var(--text);
+    box-shadow: 0 2px 0 var(--border);
+  }
+
+  .feedback-box {
+    margin-top: 20px; padding: 16px 20px; border-radius: 12px;
+    font-size: 0.88rem; line-height: 1.7; display: none;
+    animation: fadeIn .3s ease;
+  }
+  .feedback-box.correct-fb { background: rgba(74,222,128,.08); border: 1px solid rgba(74,222,128,.25); color: #b7f5c8; display: block; }
+  .feedback-box.wrong-fb   { background: rgba(248,113,113,.08); border: 1px solid rgba(248,113,113,.25); color: #fecaca;  display: block; }
+  .feedback-box .fb-title  { font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .fb-icon { width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .fb-icon.ok  { background: var(--accent-green); }
+  .fb-icon.err { background: var(--accent-red); }
+  .fb-icon svg { width: 11px; height: 11px; color: #000; }
+
+  /* ── NEXT BUTTON: full-width, centered ── */
+  .quiz-footer { margin-top: 24px; display: flex; justify-content: center; }
+  .btn-next {
+    background: linear-gradient(135deg, var(--accent-math), #818cf8);
+    color: #000; font-family: inherit; font-weight: 700;
+    font-size: 1rem; padding: 16px 0; border-radius: 14px;
+    border: none; cursor: pointer; transition: all .2s;
+    display: none; box-shadow: 0 4px 16px rgba(56,189,248,.3);
+    align-items: center; justify-content: center; gap: 10px;
+    width: 100%;
+  }
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(56,189,248,.45); }
+  .btn-next.visible { display: flex; }
+  .btn-next .kbd-space {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.2); border-radius: 6px;
+    padding: 2px 10px; font-size: 0.72rem; font-weight: 700;
+    font-family: 'Courier New', monospace;
+  }
+
+  /* ── RESULT PAGE ── */
+  #page-result { display: none; position: relative; z-index: 1; }
+  .result-wrapper {
+    max-width: 640px; margin: 0 auto;
+    padding: clamp(48px, 8vw, 96px) clamp(16px, 4vw, 32px);
+    text-align: center;
+  }
+  .result-icon {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-math), var(--accent-indo));
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    animation: bounce .8s ease infinite alternate;
+  }
+  .result-icon svg { width: 40px; height: 40px; color: #000; }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+  .result-wrapper h2 {
+    font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800; color: var(--heading); letter-spacing: -1px; margin-bottom: 10px;
+  }
+  .result-wrapper > p { color: var(--muted); font-size: 0.95rem; margin-bottom: 40px; }
+  .score-ring {
+    width: 160px; height: 160px; margin: 0 auto 40px;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent-math) 0deg, var(--border) 0deg);
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .score-ring::before {
+    content: ''; position: absolute;
+    width: 128px; height: 128px; border-radius: 50%; background: var(--card);
+  }
+  .score-ring-inner { position: relative; z-index: 1; text-align: center; }
+  .score-ring-inner .score-pct {
+    font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent-math), var(--accent-indo));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .score-ring-inner .score-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+  .result-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 40px; }
+  .result-stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 12px; }
+  .result-stat-card .rs-num { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; }
+  .rs-num.total   { color: var(--accent-math); }
+  .rs-num.correct { color: var(--accent-green); }
+  .rs-num.wrong   { color: var(--accent-red); }
+  .result-stat-card .rs-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; margin-top: 4px; }
+  .grade-box {
+    background: linear-gradient(135deg, rgba(56,189,248,.08), rgba(251,146,60,.08));
+    border: 1px solid rgba(56,189,248,.2); border-radius: 14px;
+    padding: 20px; margin-bottom: 32px;
+  }
+  .grade-box .grade-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; }
+  .grade-box .grade-value { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--heading); margin-top: 6px; }
+  .grade-box .grade-desc  { font-size: 0.88rem; color: var(--muted); margin-top: 6px; }
+  .result-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-retry {
+    background: linear-gradient(135deg, var(--accent-indo), #f472b6);
+    color: #000; font-family: inherit; font-weight: 700;
+    font-size: 0.95rem; padding: 14px 32px; border-radius: 99px;
+    border: none; cursor: pointer; transition: all .2s;
+    box-shadow: 0 4px 20px rgba(251,146,60,.35);
+  }
+  .btn-retry:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(251,146,60,.5); }
+  .btn-home {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border); font-family: inherit;
+    font-weight: 600; font-size: 0.95rem; padding: 14px 32px;
+    border-radius: 99px; cursor: pointer; transition: all .2s;
+  }
+  .btn-home:hover { border-color: var(--accent-math); color: var(--accent-math); }
+
+  @media (max-width: 600px) {
+    .result-stats { grid-template-columns: 1fr 1fr; }
+    .result-stats .result-stat-card:last-child { grid-column: 1 / -1; }
+    nav button { font-size: 0.72rem; padding: 5px 10px; }
+    .detail-hero-top { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Matindo<span style="color:var(--accent-indo)">Quiz</span></div>
+  <nav>
+    <button onclick="showPage('home')" id="nav-home" class="active">Beranda</button>
+    <button onclick="showPage('math')" id="nav-math">Matematika</button>
+    <button onclick="showPage('indo')" id="nav-indo">Bahasa Indo</button>
+    <button onclick="startQuiz()" id="nav-quiz">Mulai Kuis</button>
+  </nav>
+</header>
+
+<!-- HOME PAGE -->
+<div id="page-home">
+  <section class="hero">
+    <div class="hero-badge">Untuk Siswa SMK &middot; Tingkat Menengah</div>
+    <h1>Belajar <span class="math">Matematika</span><br>&amp; <span class="indo">Bahasa Indonesia</span><br>dengan Cara Seru</h1>
+    <p>Platform pembelajaran interaktif lengkap dengan materi mendalam, contoh soal, dan kuis penilaian diri untuk siswa SMK.</p>
+    <div class="hero-ctas">
+      <button class="btn-primary" onclick="showPage('math')">Mulai Belajar</button>
+      <button class="btn-outline" onclick="startQuiz()">Langsung Kuis</button>
+    </div>
+  </section>
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num">8</div><div class="stat-label">Topik Matematika</div></div>
+    <div class="stat"><div class="stat-num">8</div><div class="stat-label">Topik Bahasa Indo</div></div>
+    <div class="stat"><div class="stat-num">20</div><div class="stat-label">Soal Kuis</div></div>
+    <div class="stat"><div class="stat-num">100</div><div class="stat-label">Poin Maksimal</div></div>
+  </div>
+  <div class="quiz-start-banner">
+    <h2>Siap Uji Kemampuanmu?</h2>
+    <p>Kuis 20 soal pilihan ganda mencakup Matematika dan Bahasa Indonesia.<br>Setiap jawaban benar bernilai 5 poin. Pelajari materinya dulu, lalu uji dirimu!</p>
+    <div class="quiz-info-pills">
+      <div class="pill">Durasi: +/- 15 Menit</div>
+      <div class="pill">20 Soal</div>
+      <div class="pill">Maks. 100 Poin</div>
+      <div class="pill">Dilengkapi Penjelasan</div>
+    </div>
+    <button class="btn-primary" onclick="startQuiz()">Mulai Kuis Sekarang</button>
+  </div>
+</div>
+
+<!-- MATH LIST PAGE -->
+<div id="page-math" style="display:none">
+  <section class="section">
+    <div class="section-header">
+      <div class="section-tag tag-math">Matematika SMK</div>
+      <h2>Materi Matematika Lengkap</h2>
+      <p>Klik topik untuk membaca penjelasan lengkap, rumus, dan contoh soal.</p>
+    </div>
+    <div class="topic-grid" id="math-topics"></div>
+  </section>
+</div>
+
+<!-- INDO LIST PAGE -->
+<div id="page-indo" style="display:none">
+  <section class="section">
+    <div class="section-header">
+      <div class="section-tag tag-indo">Bahasa Indonesia SMK</div>
+      <h2>Materi Bahasa Indonesia Lengkap</h2>
+      <p>Klik topik untuk membaca penjelasan mendalam dan contoh.</p>
+    </div>
+    <div class="topic-grid" id="indo-topics"></div>
+  </section>
+</div>
+
+<!-- TOPIC DETAIL PAGE -->
+<div id="page-detail">
+  <div class="detail-wrapper">
+    <div class="back-bar">
+      <button class="btn-back" id="btn-back-detail" onclick="goBackFromDetail()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Kembali ke Daftar Materi
+      </button>
+      <div class="back-breadcrumb" id="detail-breadcrumb">Materi &rsaquo; <span id="detail-breadcrumb-title">-</span></div>
+    </div>
+    <div class="detail-hero">
+      <div class="detail-hero-top">
+        <div class="detail-icon math" id="detail-icon"></div>
+        <div>
+          <h1 id="detail-title">-</h1>
+          <div class="detail-sub" id="detail-sub">-</div>
+        </div>
+      </div>
+      <div class="detail-divider"></div>
+      <div class="detail-body" id="detail-body"></div>
+    </div>
+    <div class="detail-footer">
+      <button class="btn-back" id="btn-back-detail2" onclick="goBackFromDetail()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Kembali ke Daftar Materi
+      </button>
+      <button class="btn-primary" onclick="startQuiz()">Mulai Kuis Sekarang</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ PAGE -->
+<div id="page-quiz">
+  <div class="quiz-wrapper">
+    <div class="quiz-header">
+      <div class="quiz-meta">Soal <span id="q-current">1</span> dari <span id="q-total">20</span></div>
+      <div class="score-badge">Skor: <span id="q-score">0</span> / 100</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="q-progress"></div></div>
+    <div class="question-card" id="question-card">
+      <div class="q-badge math" id="q-badge">Matematika</div>
+      <div class="question-text" id="q-text"></div>
+      <div class="options-grid" id="q-options"></div>
+      <div class="kbd-hint" id="kbd-hint">
+        Tekan <span class="kbd">A</span> <span class="kbd">B</span> <span class="kbd">C</span> <span class="kbd">D</span> untuk memilih jawaban
+      </div>
+      <div class="feedback-box" id="q-feedback"></div>
+    </div>
+    <div class="quiz-footer">
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">
+        Soal Berikutnya
+        <span class="kbd-space">SPACE</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT PAGE -->
+<div id="page-result">
+  <div class="result-wrapper">
+    <div class="result-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+      </svg>
+    </div>
+    <h2>Kuis Selesai!</h2>
+    <p>Berikut hasil penilaian dirimu.</p>
+    <div class="score-ring" id="score-ring">
+      <div class="score-ring-inner">
+        <div class="score-pct" id="result-pct">0%</div>
+        <div class="score-label">NILAI</div>
+      </div>
+    </div>
+    <div class="result-stats">
+      <div class="result-stat-card"><div class="rs-num total"   id="res-total">0</div><div class="rs-label">Total Skor</div></div>
+      <div class="result-stat-card"><div class="rs-num correct" id="res-correct">0</div><div class="rs-label">Benar</div></div>
+      <div class="result-stat-card"><div class="rs-num wrong"   id="res-wrong">0</div><div class="rs-label">Salah</div></div>
+    </div>
+    <div class="grade-box">
+      <div class="grade-label">Predikat Nilai</div>
+      <div class="grade-value" id="result-grade-letter">-</div>
+      <div class="grade-desc"  id="result-grade-desc"></div>
+    </div>
+    <div class="result-btns">
+      <button class="btn-retry" onclick="retryQuiz()">Ulangi Kuis</button>
+      <button class="btn-home"  onclick="showPage('home')">Kembali ke Beranda</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// SVG ICONS
+// ============================================================
+var SVG = {
+  stats:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+  dice:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="3"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/><circle cx="16" cy="16" r="1.5" fill="currentColor"/><circle cx="16" cy="8" r="1.5" fill="currentColor"/><circle cx="8" cy="16" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+  plus:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  func:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+  seq:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+  matrix:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',
+  trig:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20L12 4 2 20z"/></svg>',
+  system:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>',
+  news:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 002-2V4a2 2 0 00-2-2H8a2 2 0 00-2 2v16a4 4 0 01-4-4V6"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="11" y2="15"/></svg>',
+  chat:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>',
+  handshake:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9l-2-2-8 8 2 2z"/><path d="M9 14l2 2 8-8-2-2z"/><line x1="2" y1="22" x2="6" y2="18"/><line x1="18" y1="6" x2="22" y2="2"/></svg>',
+  obs:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+  edit:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>',
+  spell:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>',
+  para:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="15" y2="18"/></svg>',
+  book:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>',
+  check:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  cross:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  arrowR:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>'
+};
+
+// ============================================================
+// TOPIC DATA - MATEMATIKA
+// ============================================================
+var mathTopics = [
+  {
+    svgKey: 'stats', title: 'Statistika', sub: 'Mean, Median, Modus, Simpangan Baku',
+    content: '<h3>Pengertian Statistika</h3><p>Statistika adalah ilmu yang mempelajari cara mengumpulkan, mengolah, menyajikan, dan menganalisis data sehingga menghasilkan informasi yang berguna. Dalam kehidupan sehari-hari, statistika digunakan dalam berbagai bidang seperti bisnis, kesehatan, pendidikan, dan pemerintahan.</p><p>Statistika deskriptif berfokus pada penyajian dan peringkasan data, sedangkan statistika inferensial digunakan untuk menarik kesimpulan tentang populasi berdasarkan sampel. Di tingkat SMK, kita mempelajari dasar-dasar statistika deskriptif.</p><p>Data statistika dapat dibagi menjadi data kualitatif (berupa kategori, seperti warna atau jenis kelamin) dan data kuantitatif (berupa angka, seperti tinggi badan atau nilai ujian). Data kuantitatif terbagi lagi menjadi data diskrit dan data kontinu.</p><h3>Ukuran Pemusatan Data</h3><p>Ukuran pemusatan adalah nilai yang mewakili sekumpulan data. Tiga ukuran pemusatan yang paling sering digunakan adalah mean (rata-rata), median (nilai tengah), dan modus (nilai yang paling sering muncul).</p><div class="formula-box">Mean (x) = Sxi / n\nMedian   = nilai tengah data yang telah diurutkan\nModus    = data yang paling sering muncul\nSimpangan Baku (s) = akar[ S(xi - x)^2 / (n-1) ]</div><div class="example-box"><strong>Contoh Soal:</strong>Data nilai ulangan: 70, 80, 75, 90, 85, 80, 70, 80<br>Mean = (70+80+75+90+85+80+70+80) / 8 = 630 / 8 = 78,75<br>Data diurutkan: 70, 70, 75, 80, 80, 80, 85, 90<br>Median = (80+80)/2 = 80<br>Modus = 80 (muncul 3 kali)</div><h3>Penyajian Data</h3><p>Data statistika dapat disajikan dalam berbagai bentuk: tabel distribusi frekuensi, diagram batang, diagram garis, diagram lingkaran, dan histogram. Penyajian data yang baik memudahkan pembaca dalam menginterpretasi informasi yang terkandung dalam data tersebut.</p><p>Dalam tabel distribusi frekuensi, data dibagi ke dalam kelas-kelas dengan panjang yang sama. Rumus panjang kelas adalah: Panjang kelas = (Data Maks - Data Min) / Banyak Kelas. Aturan Sturges menyarankan banyak kelas sekitar 1 + 3,3 log n, di mana n adalah banyak data.</p>'
+  },
+  {
+    svgKey: 'dice', title: 'Peluang (Probabilitas)', sub: 'Ruang Sampel, Kejadian, Frekuensi Relatif',
+    content: '<h3>Konsep Dasar Peluang</h3><p>Peluang (probabilitas) adalah ukuran kemungkinan terjadinya suatu kejadian. Nilai peluang berada antara 0 dan 1, di mana 0 berarti kejadian mustahil terjadi dan 1 berarti kejadian pasti terjadi. Peluang digunakan secara luas dalam prediksi cuaca, permainan, asuransi, hingga rekayasa.</p><p>Ruang sampel (S) adalah himpunan semua kemungkinan hasil suatu percobaan. Kejadian (A) adalah himpunan bagian dari ruang sampel yang kita amati. Peluang kejadian A dihitung dengan membandingkan banyaknya anggota A terhadap banyaknya anggota S, dengan syarat setiap hasil memiliki peluang yang sama.</p><p>Percobaan yang sering dijadikan contoh dalam peluang antara lain: pelemparan dadu, pengambilan koin, pengambilan kartu dari tumpukan, dan pengundian bola dari kantong. Memahami ruang sampel adalah langkah pertama yang penting dalam menghitung peluang.</p><h3>Rumus Peluang</h3><div class="formula-box">P(A)     = n(A) / n(S)\nP(A\')    = 1 - P(A)             [Peluang komplemen]\nP(A u B) = P(A) + P(B) - P(A n B)\nP(A n B) = P(A) x P(B)         [jika A dan B saling bebas]</div><div class="example-box"><strong>Contoh:</strong>Sebuah dadu dilempar sekali. Berapa peluang mendapat angka prima?<br>S = {1,2,3,4,5,6}, n(S) = 6<br>A = {2,3,5}, n(A) = 3<br>P(A) = 3/6 = 1/2 = 0,5</div><h3>Peluang Bersyarat dan Frekuensi Relatif</h3><p>Peluang bersyarat P(A|B) adalah peluang A terjadi dengan syarat B telah terjadi. Rumusnya: P(A|B) = P(A n B) / P(B). Frekuensi relatif adalah pendekatan empiris peluang berdasarkan percobaan yang diulang berkali-kali.</p><p>Semakin banyak percobaan dilakukan, nilai frekuensi relatif akan semakin mendekati nilai peluang teoritisnya. Ini disebut hukum bilangan besar yang merupakan dasar penting dalam teori statistika dan probabilitas.</p>'
+  },
+  {
+    svgKey: 'plus', title: 'Persamaan Linear', sub: 'Satu Variabel, Nilai Mutlak, Aplikasi',
+    content: '<h3>Persamaan Linear Satu Variabel (PLSV)</h3><p>Persamaan linear satu variabel adalah persamaan yang hanya memiliki satu variabel dengan pangkat tertinggi satu. Bentuk umumnya adalah ax + b = c, di mana a tidak sama dengan 0. Penyelesaian PLSV adalah nilai x yang membuat persamaan bernilai benar.</p><p>Langkah menyelesaikan PLSV: (1) Kumpulkan suku yang mengandung variabel di satu ruas, (2) Kumpulkan konstanta di ruas lain, (3) Bagi kedua ruas dengan koefisien variabel. Prinsip dasarnya adalah melakukan operasi yang sama pada kedua ruas persamaan agar kesetimbangan tetap terjaga.</p><div class="formula-box">ax + b = c         ->  x = (c - b) / a\n|ax + b| = c       ->  ax + b = c  atau  ax + b = -c  (jika c >= 0)</div><div class="example-box"><strong>Contoh:</strong> Selesaikan 3x + 7 = 22<br>3x = 22 - 7 = 15<br>x = 15 / 3 = 5</div><h3>Pertidaksamaan Linear</h3><p>Pertidaksamaan linear memiliki bentuk ax + b kurang dari c, lebih dari c, dan seterusnya. Cara menyelesaikannya sama dengan persamaan, namun perlu diperhatikan: jika kedua ruas dibagi atau dikali dengan bilangan negatif, tanda pertidaksamaan harus dibalik.</p><div class="example-box"><strong>Contoh:</strong> Selesaikan -2x + 3 &gt; 9<br>-2x &gt; 9 - 3 = 6<br>x &lt; 6 / (-2) = -3  (tanda dibalik karena dibagi -2)</div><h3>Aplikasi dalam Kehidupan</h3><p>Persamaan linear banyak digunakan dalam konteks nyata, seperti menghitung harga, menentukan jumlah barang, memperkirakan waktu, hingga masalah campuran bahan kimia. Kemampuan memodelkan masalah sehari-hari ke dalam bentuk persamaan linear merupakan keterampilan matematis yang sangat penting bagi siswa SMK.</p>'
+  },
+  {
+    svgKey: 'func', title: 'Fungsi', sub: 'Definisi, Jenis Fungsi, Komposisi, Invers',
+    content: '<h3>Pengertian Fungsi</h3><p>Fungsi adalah suatu relasi khusus yang menghubungkan setiap anggota himpunan domain dengan tepat satu anggota himpunan kodomain. Fungsi sering disimbolkan dengan f(x), g(x), atau h(x). Domain adalah himpunan nilai x yang diperbolehkan, sedangkan range adalah himpunan nilai f(x)yang dihasilkan.</p><p>Suatu relasi merupakan fungsi jika dan hanya jika setiap anggota domain dipasangkan dengan tepat satu anggota kodomain. Cara memeriksa apakah suatu grafik adalah fungsi adalah dengan menggunakan uji garis vertikal: jika setiap garis vertikal hanya memotong grafik di satu titik, maka grafik tersebut adalah grafik fungsi.</p><h3>Jenis-Jenis Fungsi</h3><div class="formula-box">f(x) = ax + b                -> Fungsi Linear\nf(x) = ax^2 + bx + c        -> Fungsi Kuadrat\nf(x) = a^x                  -> Fungsi Eksponensial\nf(x) = log_a(x)             -> Fungsi Logaritma\n(f o g)(x) = f(g(x))        -> Komposisi Fungsi\nf^(-1) adalah invers f jika f(f^(-1)(x)) = x</div><div class="example-box"><strong>Contoh Komposisi:</strong><br>f(x) = 2x + 1,  g(x) = x^2<br>(f o g)(x) = f(g(x)) = f(x^2) = 2x^2 + 1<br>(g o f)(x) = g(f(x)) = g(2x+1) = (2x+1)^2 = 4x^2+4x+1</div><h3>Fungsi Invers</h3><p>Invers fungsi f ditulis f^(-1), yaitu fungsi yang "membalikkan" kerja f. Jika f(a) = b, maka f^(-1)(b) = a. Untuk mencari f^(-1)(x): misalkan y = f(x), kemudian nyatakan x dalam y, lalu tukar x dan y. Tidak semua fungsi memiliki invers; syaratnya adalah fungsi harus bijektif (satu-satu dan onto).</p>'
+  },
+  {
+    svgKey: 'seq', title: 'Barisan dan Deret', sub: 'Aritmatika, Geometri, Jumlah Deret',
+    content: '<h3>Barisan Aritmatika</h3><p>Barisan aritmatika adalah barisan bilangan di mana selisih antara dua suku yang berdekatan selalu tetap. Selisih tersebut disebut beda (b). Jika suku pertama adalah a dan beda adalah b, maka suku ke-n dinyatakan dengan rumus Un = a + (n-1)b. Barisan ini banyak dijumpai dalam kehidupan, misalnya kenaikan gaji berkala atau jumlah kursi di gedung teater berbentuk tangga.</p><h3>Barisan Geometri</h3><p>Barisan geometri adalah barisan bilangan di mana rasio antara dua suku yang berdekatan selalu tetap. Rasio tersebut disebut rasio (r). Suku ke-n dari barisan geometri: Un = a kali r pangkat (n-1). Contoh nyata barisan geometri adalah pelipatan bakteri, bunga berbunga dalam tabungan, dan pembagian kue.</p><div class="formula-box">Aritmatika:\n  Un = a + (n-1)b\n  Sn = n/2 x (2a + (n-1)b)\n\nGeometri:\n  Un = a x r^(n-1)\n  Sn = a(r^n - 1) / (r - 1),  r tidak sama dengan 1\n\nDeret Geometri Tak Hingga:\n  S~  = a / (1 - r),  syarat |r| &lt; 1</div><div class="example-box"><strong>Contoh Aritmatika:</strong> a=5, b=3, n=10<br>U10 = 5 + (10-1) x 3 = 5 + 27 = 32<br>S10 = 10/2 x (2x5 + 9x3) = 5 x 37 = 185<br><br><strong>Contoh Geometri:</strong> a=2, r=3, n=5<br>U5 = 2 x 3^4 = 2 x 81 = 162<br>S5 = 2(3^5-1)/(3-1) = 2 x 242/2 = 242</div>'
+  },
+  {
+    svgKey: 'matrix', title: 'Matriks Dasar', sub: 'Operasi Matriks, Determinan, Invers',
+    content: '<h3>Pengertian Matriks</h3><p>Matriks adalah susunan bilangan-bilangan yang diatur dalam baris dan kolom, diapit oleh tanda kurung. Ukuran matriks dinyatakan dengan ordo m x n (m baris, n kolom). Matriks banyak digunakan dalam pemrograman komputer, ekonomi, fisika, dan teknik untuk merepresentasikan sistem persamaan atau transformasi data.</p><p>Jenis-jenis matriks: matriks baris (1 x n), matriks kolom (m x 1), matriks persegi (m=n), matriks identitas (I), matriks nol (O), matriks diagonal, dan matriks segitiga. Matriks identitas memiliki angka 1 pada diagonal utama dan 0 di tempat lain.</p><h3>Operasi Matriks</h3><div class="formula-box">Penjumlahan/Pengurangan: (A +- B)_ij = a_ij +- b_ij  (ordo sama)\nPerkalian skalar:        (kA)_ij  = k x a_ij\nPerkalian matriks:       (AB)_ij  = S a_ik x b_kj  (kolom A = baris B)\nDeterminan 2x2:  |A| = ad - bc  untuk A = [[a,b],[c,d]]\nInvers 2x2:      A^(-1) = (1/|A|) x [[d,-b],[-c,a]]</div><div class="example-box"><strong>Contoh Determinan dan Invers:</strong><br>A = [[3, 2], [1, 4]]<br>|A| = (3x4) - (2x1) = 12 - 2 = 10<br>A^(-1) = (1/10) x [[4,-2],[-1,3]] = [[0.4,-0.2],[-0.1,0.3]]</div>'
+  },
+  {
+    svgKey: 'trig', title: 'Trigonometri Dasar', sub: 'Perbandingan, Identitas, Sudut Istimewa',
+    content: '<h3>Perbandingan Trigonometri</h3><p>Trigonometri mempelajari hubungan antara sudut dan sisi-sisi segitiga siku-siku. Tiga perbandingan dasar trigonometri adalah sinus (sin), cosinus (cos), dan tangen (tan). Perbandingan ini sangat berguna dalam pengukuran jarak, ketinggian, dan sudut yang tidak dapat diukur langsung, misalnya dalam pekerjaan sipil, navigasi, dan arsitektur.</p><p>Mnemonik populer untuk mengingat perbandingan trigonometri adalah SOH-CAH-TOA: Sin = Opposite / Hypotenuse, Cos = Adjacent / Hypotenuse, Tan = Opposite / Adjacent. Dalam bahasa Indonesia: Sin = depan / miring, Cos = samping / miring, Tan = depan / samping.</p><div class="formula-box">sin t = sisi depan / sisi miring\ncos t = sisi samping / sisi miring\ntan t = sisi depan / sisi samping = sin t / cos t\n\nSudut Istimewa:\nsin 30 = 1/2,     cos 30 = akar(3)/2,  tan 30 = 1/akar(3)\nsin 45 = akar(2)/2, cos 45 = akar(2)/2, tan 45 = 1\nsin 60 = akar(3)/2, cos 60 = 1/2,       tan 60 = akar(3)\n\nIdentitas Dasar: sin^2(t) + cos^2(t) = 1</div><div class="example-box"><strong>Contoh:</strong> Dari jarak 10 m, sudut elevasi puncak tiang adalah 60 derajat.<br>tan 60 = tinggi / 10<br>tinggi = 10 x tan 60 = 10 x akar(3) = 17,32 m</div>'
+  },
+  {
+    svgKey: 'system', title: 'SPLDV', sub: 'Substitusi, Eliminasi, Campuran, Grafik',
+    content: '<h3>Sistem Persamaan Linear Dua Variabel</h3><p>SPLDV adalah sistem yang terdiri dari dua persamaan linear dengan dua variabel (biasanya x dan y) yang harus diselesaikan secara bersamaan. Penyelesaian SPLDV adalah pasangan (x, y) yang memenuhi kedua persamaan sekaligus. SPLDV banyak diaplikasikan dalam masalah ekonomi seperti penentuan harga, campuran produk, atau distribusi sumber daya.</p><p>Terdapat tiga kemungkinan solusi SPLDV: (1) tepat satu solusi ketika dua garis berpotongan, (2) tidak ada solusi ketika dua garis sejajar, (3) tak terhingga solusi ketika dua garis berimpit. Penentuan jenis solusi bisa dilakukan dengan memeriksa rasio koefisien kedua persamaan.</p><h3>Metode Penyelesaian</h3><div class="formula-box">Substitusi:\n  Nyatakan satu variabel dari persamaan I,\n  substitusikan ke persamaan II.\n\nEliminasi:\n  Kalikan persamaan agar koefisien satu variabel sama,\n  lalu kurangkan atau tambahkan kedua persamaan.\n\nCampuran: gabungan substitusi dan eliminasi.</div><div class="example-box"><strong>Contoh (Eliminasi):</strong><br>2x + 3y = 12  ... (I)<br>3x -  y = 5   ... (II)<br><br>(II) x 3: 9x - 3y = 15  ... (III)<br>(I) + (III): 11x = 27, x = 27/11<br><br><strong>Contoh bilangan bulat:</strong> 2x + y = 7  dan  x + y = 4<br>Eliminasi y: x = 3, lalu y = 4 - 3 = 1</div>'
+  }
+];
+
+// ============================================================
+// TOPIC DATA - BAHASA INDONESIA
+// ============================================================
+var indoTopics = [
+  {
+    svgKey: 'news', title: 'Teks Eksposisi', sub: 'Struktur, Ciri, Kaidah Kebahasaan',
+    content: '<h3>Pengertian Teks Eksposisi</h3><p>Teks eksposisi adalah teks yang bertujuan untuk memberikan informasi, menjelaskan, atau memaparkan suatu hal kepada pembaca secara jelas dan objektif. Teks ini tidak bertujuan untuk memengaruhi pembaca seperti teks persuasi, melainkan sekadar menyampaikan fakta dan gagasan dengan sistematis. Teks eksposisi sangat umum dijumpai dalam artikel koran, majalah ilmiah, laporan, dan buku pelajaran.</p><p>Ciri utama teks eksposisi adalah bersifat informatif, menggunakan bahasa yang lugas dan mudah dipahami, serta didukung oleh fakta, data, atau contoh konkret. Teks ini juga tidak memihak dan berusaha menyajikan informasi secara seimbang tanpa unsur emosi atau opini pribadi yang berlebihan.</p><p>Dalam konteks SMK, kemampuan membaca dan menulis teks eksposisi sangat penting karena banyak laporan kerja, proposal, dan dokumentasi teknis yang menggunakan struktur dan gaya bahasa eksposisi. Menguasai teks ini akan membantu siswa berkomunikasi secara profesional di dunia kerja.</p><h3>Struktur Teks Eksposisi</h3><div class="formula-box indo">1. Tesis (Pernyataan Umum) -> gagasan pokok yang akan dibahas\n2. Argumentasi             -> penjelasan dan bukti pendukung\n3. Penegasan Ulang         -> simpulan atau penguatan gagasan awal</div><div class="example-box"><strong>Contoh Tesis:</strong>"Penggunaan teknologi informasi di sekolah terbukti meningkatkan efektivitas pembelajaran siswa."<br><strong>Argumentasi:</strong> Siswa yang belajar dengan media digital mencapai hasil 25% lebih tinggi.<br><strong>Penegasan:</strong> Oleh karena itu, integrasi teknologi dalam pendidikan perlu terus ditingkatkan.</div><h3>Kaidah Kebahasaan</h3><p>Teks eksposisi menggunakan kata-kata yang bersifat teknis dan ilmiah sesuai bidangnya. Kalimat yang digunakan cenderung kalimat aktif, langsung, dan tidak berbelit-belit. Konjungsi yang sering muncul antara lain: pertama, kedua, selain itu, di samping itu, oleh karena itu, dengan demikian, dan sebagai hasilnya.</p>'
+  },
+  {
+    svgKey: 'chat', title: 'Teks Argumentasi', sub: 'Penalaran, Bukti, Simpulan',
+    content: '<h3>Pengertian dan Tujuan</h3><p>Teks argumentasi adalah teks yang bertujuan untuk meyakinkan pembaca atau pendengar bahwa suatu pendapat atau gagasan adalah benar melalui penyajian alasan-alasan yang logis dan didukung oleh bukti yang kuat. Berbeda dengan eksposisi yang hanya memaparkan, argumentasi secara aktif berupaya mengubah pandangan atau mempengaruhi keputusan pembaca.</p><p>Kemampuan berargumentasi secara tertulis maupun lisan merupakan kompetensi penting di dunia kerja. Dalam rapat, negosiasi, atau penulisan proposal, seseorang harus mampu menyampaikan pendapat yang didukung argumen yang meyakinkan.</p><h3>Struktur Teks Argumentasi</h3><div class="formula-box indo">1. Pendahuluan      -> perkenalan topik dan pernyataan posisi\n2. Tubuh Argumen   -> serangkaian alasan dan bukti pendukung\n3. Sanggahan       -> tanggapan terhadap pendapat lawan\n4. Simpulan        -> penegasan kembali posisi penulis</div><div class="example-box"><strong>Contoh Argumen yang Kuat:</strong><br>Klaim: "Magang wajib menguntungkan siswa SMK."<br>Alasan: Magang memberikan pengalaman nyata di dunia kerja.<br>Bukti: Survei Kemendikbud 2023 menunjukkan 78% alumni SMK yang magang lebih mudah mendapat pekerjaan.<br>Simpulan: Karena itu, program magang harus dipertahankan dan diperluas.</div><h3>Teknik Penalaran</h3><p>Ada dua pola penalaran utama: deduktif (dari umum ke khusus) dan induktif (dari khusus ke umum). Selain itu, terdapat penalaran analogis (membandingkan dua hal serupa) dan penalaran kausalitas (sebab-akibat). Penguasaan berbagai teknik penalaran ini akan memperkuat kualitas argumen yang disampaikan.</p>'
+  },
+  {
+    svgKey: 'handshake', title: 'Teks Negosiasi', sub: 'Struktur, Dialog, Strategi',
+    content: '<h3>Pengertian Negosiasi</h3><p>Negosiasi adalah proses perundingan antara dua pihak atau lebih untuk mencapai kesepakatan yang saling menguntungkan. Dalam teks negosiasi, disajikan dialog atau percakapan yang menggambarkan proses tawar-menawar ini. Negosiasi merupakan keterampilan hidup yang sangat dibutuhkan, baik dalam konteks jual-beli, penyelesaian konflik, maupun kesepakatan bisnis.</p><p>Teks negosiasi mengajarkan siswa cara berkomunikasi secara asertif, yaitu menyampaikan keinginan dengan tegas namun tetap menghormati pihak lain. Keterampilan ini sangat berharga bagi lulusan SMK yang akan bekerja di bidang perdagangan, jasa, atau industri.</p><h3>Struktur Teks Negosiasi</h3><div class="formula-box indo">1. Orientasi   -> salam pembuka dan perkenalan\n2. Pengajuan   -> pihak pertama menyampaikan keinginan/penawaran\n3. Penawaran   -> pihak kedua merespons dan menawarkan alternatif\n4. Persetujuan -> kedua pihak mencapai kata sepakat\n5. Penutup     -> salam penutup dan konfirmasi kesepakatan</div><div class="example-box"><strong>Contoh Dialog Singkat:</strong><br>Pembeli: "Berapa harga kaos ini, Pak?"<br>Penjual: "Rp150.000, Kak."<br>Pembeli: "Boleh Rp120.000?"<br>Penjual: "Rp135.000 saja, sudah pas itu."<br>Pembeli: "Baik, deal Rp135.000. Saya ambil dua."</div><h3>Strategi Negosiasi yang Efektif</h3><p>Beberapa strategi dalam negosiasi yang baik: (1) BATNA - Best Alternative To a Negotiated Agreement; (2) Win-win solution, mencari solusi yang menguntungkan kedua belah pihak; (3) Active listening, mendengarkan dengan penuh perhatian; (4) Empati, menempatkan diri pada posisi pihak lain untuk menciptakan rasa saling percaya.</p>'
+  },
+  {
+    svgKey: 'obs', title: 'Teks Laporan Hasil Observasi', sub: 'Struktur LHO, Kaidah Bahasa, Objektivitas',
+    content: '<h3>Pengertian LHO</h3><p>Teks Laporan Hasil Observasi (LHO) adalah teks yang menyajikan informasi tentang suatu objek atau fenomena berdasarkan hasil pengamatan yang sistematis. LHO bersifat faktual, objektif, dan tidak mengandung pendapat pribadi penulis. Objek yang dilaporkan bisa berupa benda, makhluk hidup, tempat, peristiwa alam, atau fenomena sosial.</p><p>Dalam konteks SMK, kemampuan menulis LHO sangat relevan karena banyak pekerjaan teknis yang menuntut kemampuan melaporkan hasil pengamatan secara akurat, misalnya dalam bidang kesehatan, pertanian, teknologi, maupun industri manufaktur.</p><h3>Struktur LHO</h3><div class="formula-box indo">1. Pernyataan Umum (Klasifikasi) -> definisi dan pengelompokan objek\n2. Deskripsi Bagian              -> penjelasan detail setiap bagian/aspek\n3. Deskripsi Manfaat             -> kegunaan atau peran objek tersebut</div><div class="example-box"><strong>Contoh Pernyataan Umum:</strong><br>"Lebah madu (Apis mellifera) adalah serangga sosial yang hidup berkelompok dalam sarang yang terorganisasi dengan baik. Lebah termasuk ordo Hymenoptera dan telah lama dikenal manusia sebagai penghasil madu dan agen penyerbukan tanaman."</div><h3>Kaidah Kebahasaan LHO</h3><p>LHO menggunakan kata benda umum (generik), kalimat definisi (adalah, merupakan, yaitu), kata kerja aktif untuk mendeskripsikan tindakan, dan istilah ilmiah sesuai bidangnya. Hindari penggunaan kata ganti orang pertama (saya, kami) dalam LHO yang bersifat ilmiah.</p>'
+  },
+  {
+    svgKey: 'edit', title: 'Kalimat Efektif', sub: 'Syarat, Ciri, Kesalahan Umum',
+    content: '<h3>Pengertian Kalimat Efektif</h3><p>Kalimat efektif adalah kalimat yang dapat menyampaikan gagasan penulis kepada pembaca secara tepat, jelas, dan tidak menimbulkan penafsiran ganda. Kalimat yang efektif tidak harus panjang, melainkan yang penting pesan yang ingin disampaikan dapat diterima dengan tepat oleh pembaca. Kalimat efektif adalah fondasi komunikasi tulisan yang profesional.</p><p>Dalam dunia kerja, kemampuan menulis kalimat efektif sangat penting. Surat, laporan, email, dan dokumen bisnis yang menggunakan kalimat efektif mencerminkan profesionalisme dan memudahkan pemahaman.</p><h3>Syarat Kalimat Efektif</h3><div class="formula-box indo">1. Kesepadanan  -> S-P-O-K yang jelas dan seimbang\n2. Keparalelan  -> kesamaan bentuk dalam rincian\n3. Kehematan    -> tidak menggunakan kata-kata yang mubazir\n4. Kecermatan   -> tidak menimbulkan tafsiran ganda\n5. Kelogisan    -> gagasan bisa diterima akal sehat\n6. Kevariasian  -> struktur kalimat bervariasi</div><div class="example-box"><strong>Tidak Efektif:</strong> "Para siswa-siswa semuanya perlu belajar dengan giat."<br><strong>Efektif:</strong> "Para siswa perlu belajar dengan giat."<br><br><strong>Tidak Efektif:</strong> "Dia mempermasalahkan tentang masalah tersebut."<br><strong>Efektif:</strong> "Dia mempermasalahkan hal tersebut."</div><h3>Kesalahan Umum</h3><p>Kesalahan yang sering ditemukan: pleonasme (penggunaan kata bermakna sama, contoh: "turun ke bawah"), kontaminasi (percampuran dua bentuk kata, contoh: "mempermasalahkan masalah"), ambiguitas (tafsiran ganda), dan ketidakjelasan subjek. Mengenali dan menghindari kesalahan-kesalahan ini akan meningkatkan kualitas tulisan secara signifikan.</p>'
+  },
+  {
+    svgKey: 'spell', title: 'Ejaan Bahasa Indonesia (EYD V)', sub: 'Penulisan Huruf, Kata, Tanda Baca',
+    content: '<h3>Ejaan Yang Disempurnakan (EYD V)</h3><p>Ejaan Bahasa Indonesia yang Disempurnakan Edisi V (EYD V) adalah pedoman resmi penulisan bahasa Indonesia yang diterbitkan oleh Badan Pengembangan dan Pembinaan Bahasa. EYD V mencakup aturan penulisan huruf, kata, unsur serapan, dan tanda baca. Penguasaan EYD sangat penting untuk menghasilkan tulisan yang benar secara formal dan profesional.</p><p>Beberapa perubahan penting dalam EYD V: penambahan huruf baru, aturan penulisan unsur serapan yang diperbarui, dan ketentuan penggunaan tanda baca yang lebih rinci. EYD V menjadi acuan resmi dalam penulisan dokumen pemerintahan, pendidikan, dan publikasi resmi di Indonesia.</p><h3>Aturan Penting EYD</h3><div class="formula-box indo">Huruf Kapital : awal kalimat, nama orang, nama tempat, judul\nHuruf Miring  : judul karya, kata asing, istilah khusus\n\nPenulisan di:\n  Kata depan  -> di rumah, di sekolah  (terpisah)\n  Awalan      -> dimakan, ditulis      (bergabung)\n\nKata depan di, ke, dari -> selalu dipisah dari kata berikutnya\nTanda koma  : memisahkan anak kalimat, rincian, dsb.</div><div class="example-box"><strong>Contoh Kesalahan Umum:</strong><br>Salah : "dia pergi ke Sekolah"  ->  Benar : "Dia pergi ke sekolah."<br>Salah : "di makan"             ->  Benar : "dimakan"<br>Salah : "merubah"              ->  Benar : "mengubah"<br>Salah : "aktifitas"            ->  Benar : "aktivitas"</div>'
+  },
+  {
+    svgKey: 'para', title: 'Paragraf Deduktif dan Induktif', sub: 'Kalimat Utama, Kalimat Penjelas, Pola Paragraf',
+    content: '<h3>Paragraf Deduktif</h3><p>Paragraf deduktif adalah paragraf yang kalimat utamanya (ide pokok) terletak di awal paragraf. Kalimat-kalimat berikutnya berupa kalimat penjelas yang mendukung, merinci, atau memberikan contoh dari gagasan utama tersebut. Pola ini sering disebut pola umum-khusus, karena dimulai dari pernyataan umum lalu dijabarkan dengan hal-hal yang lebih spesifik.</p><p>Paragraf deduktif banyak digunakan dalam tulisan ilmiah, laporan, dan teks eksposisi karena langsung ke pokok persoalan, sehingga pembaca segera mengetahui inti pembahasan sejak kalimat pertama.</p><h3>Paragraf Induktif</h3><p>Paragraf induktif adalah paragraf yang kalimat utamanya terletak di akhir paragraf. Paragraf dimulai dengan kalimat-kalimat penjelas yang berupa fakta, contoh, atau detail spesifik, kemudian diakhiri dengan simpulan atau generalisasi yang merupakan kalimat utama. Pola ini disebut pola khusus-umum.</p><div class="formula-box indo">Deduktif:  [Kalimat Utama] -> [Penjelas 1] -> [Penjelas 2] -> [Penjelas 3]\nInduktif:  [Penjelas 1] -> [Penjelas 2] -> [Penjelas 3] -> [Kalimat Utama]\nCampuran:  [Kalimat Utama] -> [Penjelas] -> [Penegasan Ulang]</div><div class="example-box"><strong>Contoh Induktif:</strong><br>"Banyak siswa SMK telah berhasil mendirikan usaha sendiri setelah lulus. Tidak sedikit pula yang langsung diterima bekerja di perusahaan multinasional. Bahkan sebagian mengikuti program beasiswa untuk melanjutkan pendidikan. Dengan demikian, lulusan SMK memiliki peluang yang sangat luas di berbagai bidang."</div>'
+  },
+  {
+    svgKey: 'book', title: 'Unsur Intrinsik dan Ekstrinsik', sub: 'Karya Sastra, Novel, Cerpen, Drama',
+    content: '<h3>Unsur Intrinsik</h3><p>Unsur intrinsik adalah unsur-unsur pembangun karya sastra yang berasal dari dalam karya itu sendiri. Unsur-unsur ini membentuk struktur karya dan memengaruhi jalannya cerita. Pemahaman terhadap unsur intrinsik membantu pembaca menganalisis dan mengapresiasi karya sastra secara lebih mendalam dan komprehensif.</p><div class="formula-box indo">Tema          -> inti/pokok persoalan yang diangkat\nAlur/Plot     -> rangkaian peristiwa (maju, mundur, campuran)\nTokoh         -> pelaku cerita (protagonis, antagonis, tritagonis)\nPenokohan     -> cara penggambaran watak tokoh\nLatar         -> tempat, waktu, dan suasana\nSudut Pandang -> posisi pencerita (orang 1, 2, atau 3)\nAmanat        -> pesan moral yang ingin disampaikan\nGaya Bahasa   -> diksi dan majas yang digunakan</div><h3>Unsur Ekstrinsik</h3><p>Unsur ekstrinsik adalah unsur-unsur yang berada di luar karya sastra namun memengaruhi penciptaannya. Unsur ekstrinsik meliputi latar belakang pengarang (biografi, pendidikan, pengalaman hidup), kondisi sosial-budaya masyarakat pada saat karya diciptakan, nilai-nilai yang dianut (nilai moral, agama, sosial, budaya), dan kondisi politik atau sejarah yang melatarbelakangi penulisan karya tersebut.</p><p>Dalam menganalisis karya sastra secara utuh, kedua jenis unsur ini perlu dikaji bersama-sama. Pemahaman unsur ekstrinsik membantu kita mengerti mengapa seorang pengarang memilih tema tertentu dan apa pesan yang ingin disampaikan dalam konteks zamannya.</p><div class="example-box"><strong>Contoh Analisis Novel "Laskar Pelangi":</strong><br>Tema: Perjuangan dan semangat belajar di tengah keterbatasan.<br>Amanat: Pendidikan adalah hak semua anak tanpa memandang kondisi ekonomi.<br>Ekstrinsik: Ditulis berdasarkan pengalaman nyata pengarang di Belitung, mencerminkan kondisi pendidikan di wilayah terpencil Indonesia.</div>'
+  }
+];
+
+// ============================================================
+// QUIZ DATA
+// ============================================================
+var quizData = [
+  { subject:'math', label:'Matematika', question:'Diketahui data: 4, 7, 8, 5, 9, 7, 6, 7, 10, 7. Berapa nilai modus dari data tersebut?', options:['6','7','8','9'], answer:1, explanation:'Modus adalah nilai yang paling sering muncul. Angka 7 muncul sebanyak 4 kali, lebih banyak dari nilai lainnya, sehingga modusnya adalah 7.' },
+  { subject:'math', label:'Matematika', question:'Sebuah dadu dilempar sekali. Berapakah peluang muncul angka prima?', options:['1/6','1/3','1/2','2/3'], answer:2, explanation:'Angka prima pada dadu 1 sampai 6 adalah {2, 3, 5}, sehingga n(A) = 3. Peluang = 3/6 = 1/2.' },
+  { subject:'math', label:'Matematika', question:'Selesaikan persamaan: 4x - 8 = 2x + 6. Nilai x adalah ...', options:['x = 5','x = 6','x = 7','x = 8'], answer:2, explanation:'4x - 2x = 6 + 8, maka 2x = 14, sehingga x = 7.' },
+  { subject:'math', label:'Matematika', question:'Diketahui f(x) = 3x + 2 dan g(x) = x kuadrat. Nilai dari (f o g)(3) adalah ...', options:['27','29','31','33'], answer:1, explanation:'(f o g)(3) = f(g(3)) = f(9) = 3 x 9 + 2 = 29.' },
+  { subject:'math', label:'Matematika', question:'Barisan aritmatika memiliki suku pertama a = 3 dan beda b = 4. Suku ke-10 adalah ...', options:['39','41','43','45'], answer:0, explanation:'Un = a + (n-1) x b = 3 + (10-1) x 4 = 3 + 36 = 39.' },
+  { subject:'math', label:'Matematika', question:'Determinan matriks A = [[5, 2], [3, 4]] adalah ...', options:['14','16','18','20'], answer:0, explanation:'det(A) = (5 x 4) - (2 x 3) = 20 - 6 = 14.' },
+  { subject:'math', label:'Matematika', question:'Nilai sin 30 derajat ditambah cos 60 derajat adalah ...', options:['1/2','1','akar 3 per 2','akar 2'], answer:1, explanation:'sin 30 derajat = 1/2 dan cos 60 derajat = 1/2. Maka hasilnya = 1/2 + 1/2 = 1.' },
+  { subject:'math', label:'Matematika', question:'Penyelesaian SPLDV: x + y = 10 dan 2x - y = 5 adalah ...', options:['x=4, y=6','x=5, y=5','x=6, y=4','x=3, y=7'], answer:1, explanation:'Jumlahkan kedua persamaan: 3x = 15, x = 5. Substitusi: 5 + y = 10, y = 5.' },
+  { subject:'math', label:'Matematika', question:'Jumlah deret geometri dengan a = 1, r = 2, dan n = 6 adalah ...', options:['62','63','64','65'], answer:1, explanation:'Sn = a(r pangkat n - 1) / (r - 1) = 1 x (64 - 1) / 1 = 63.' },
+  { subject:'math', label:'Matematika', question:'Nilai tan 45 derajat dikali sin 90 derajat adalah ...', options:['0','1','akar 2','2'], answer:1, explanation:'tan 45 derajat = 1 dan sin 90 derajat = 1. Maka 1 x 1 = 1.' },
+  { subject:'indo', label:'Bahasa Indonesia', question:'Bagian teks eksposisi yang berisi pernyataan umum dan gagasan pokok penulis disebut ...', options:['Argumentasi','Tesis','Penegasan ulang','Orientasi'], answer:1, explanation:'Tesis adalah bagian pertama teks eksposisi yang berisi pernyataan umum dan posisi atau gagasan pokok penulis terhadap topik yang dibahas.' },
+  { subject:'indo', label:'Bahasa Indonesia', question:'Dalam teks negosiasi, bagian di mana dua pihak mencapai kata sepakat disebut ...', options:['Pengajuan','Penawaran','Persetujuan','Orientasi'], answer:2, explanation:'Persetujuan adalah tahap dalam teks negosiasi di mana kedua pihak telah menyetujui suatu kesepakatan bersama setelah proses tawar-menawar.' },
+  { subject:'indo', label:'Bahasa Indonesia', question:'Kalimat "Para siswa-siswa harus rajin belajar" tidak efektif karena ...', options:['Salah EYD','Mengandung pleonasme','Kalimat pasif','Tidak bersubjek'], answer:1, explanation:'"Para" sudah berarti jamak (banyak), sehingga penambahan "-siswa-siswa" menjadikannya pleonasme atau mubazir. Kalimat yang benar: "Para siswa harus rajin belajar."' },
+  { subject:'indo', label:'Bahasa Indonesia', question:'Paragraf yang kalimat utamanya terletak di akhir paragraf disebut ...', options:['Deduktif','Campuran','Induktif','Naratif'], answer:2, explanation:'Paragraf induktif menyajikan kalimat-kalimat penjelas (khusus) terlebih dahulu, kemudian diakhiri dengan kalimat utama berupa simpulan atau generalisasi di akhir paragraf.' },
+  { subject:'indo', label:'Bahasa Indonesia', question:'Berikut ini penulisan kata depan "di" yang BENAR menurut EYD adalah ...', options:['dimeja','dirumah','di kantor','dijalanan'], answer:2, explanation:'"Di" sebagai kata depan yang menunjukkan tempat harus ditulis terpisah dari kata yang mengikutinya. Contoh yang benar: "di kantor", "di rumah", "di sekolah".' },
+  { subject:'indo', label:'Bahasa Indonesia', question:'Unsur intrinsik karya sastra yang menggambarkan waktu, tempat, dan suasana cerita disebut ...', options:['Tema','Amanat','Latar','Alur'], answer:2, explanation:'Latar (setting) adalah unsur intrinsik yang mencakup latar tempat, latar waktu, dan latar suasana dalam cerita.' },
+  { subject:'indo', label:'Bahasa Indonesia', question:'Teks Laporan Hasil Observasi (LHO) bersifat ...', options:['Subjektif dan imajinatif','Persuasif dan emosional','Objektif dan faktual','Naratif dan kreatif'], answer:2, explanation:'LHO harus bersifat objektif (berdasarkan fakta pengamatan nyata) dan faktual (berisi data yang dapat diverifikasi kebenarannya).' },
+  { subject:'indo', label:'Bahasa Indonesia', question:'Dalam teks argumentasi, bagian yang merespons pendapat pihak yang berseberangan disebut ...', options:['Klaim','Simpulan','Data atau Bukti','Sanggahan (counter-argument)'], answer:3, explanation:'Sanggahan atau counter-argument adalah bagian di mana penulis menanggapi dan membantah pendapat lawan secara logis untuk memperkuat posisi argumennya sendiri.' },
+  { subject:'indo', label:'Bahasa Indonesia', question:'Latar belakang kehidupan pengarang dan kondisi sosial yang memengaruhi karya sastra termasuk ...', options:['Unsur intrinsik','Unsur ekstrinsik','Struktur teks','Kaidah kebahasaan'], answer:1, explanation:'Unsur ekstrinsik adalah elemen di luar karya sastra, seperti biografi pengarang, kondisi sosial-budaya, nilai-nilai masyarakat, dan situasi politik yang memengaruhi penciptaan karya tersebut.' },
+  { subject:'indo', label:'Bahasa Indonesia', question:'Konjungsi yang tepat untuk menyatakan hubungan sebab-akibat dalam teks eksposisi adalah ...', options:['Kemudian','Selain itu','Oleh karena itu','Sebaliknya'], answer:2, explanation:'"Oleh karena itu" adalah konjungsi kausalitas yang menyatakan hubungan sebab-akibat, digunakan untuk mengawali simpulan atau akibat dari suatu kondisi yang telah dijelaskan sebelumnya.' }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+var currentQ     = 0;
+var score        = 0;
+var correctCount = 0;
+var wrongCount   = 0;
+var answered     = false;
+var detailFrom   = 'math'; // which list page to return to
+
+// ============================================================
+// PAGE NAVIGATION
+// ============================================================
+function showPage(page) {
+  var pages = ['home', 'math', 'indo', 'quiz', 'result', 'detail'];
+  for (var i = 0; i < pages.length; i++) {
+    var el = document.getElementById('page-' + pages[i]);
+    if (el) el.style.display = 'none';
+  }
+  var target = document.getElementById('page-' + page);
+  if (target) target.style.display = 'block';
+
+  var navBtns = document.querySelectorAll('nav button');
+  for (var j = 0; j < navBtns.length; j++) navBtns[j].classList.remove('active');
+  var navBtn = document.getElementById('nav-' + page);
+  if (navBtn) navBtn.classList.add('active');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================================================
+// BUILD TOPIC CARD LIST
+// ============================================================
+function buildTopics(containerId, topics, type) {
+  var container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = '';
+  for (var i = 0; i < topics.length; i++) {
+    (function(idx, t) {
+      var card = document.createElement('div');
+      card.className = 'topic-card' + (type === 'indo' ? ' indo' : '');
+      var iconClass = type === 'indo' ? 'icon-indo' : 'icon-math';
+      card.innerHTML =
+        '<div class="topic-head">' +
+          '<div class="topic-head-left">' +
+            '<div class="topic-icon ' + iconClass + '">' + SVG[t.svgKey] + '</div>' +
+            '<div>' +
+              '<div class="topic-title">' + t.title + '</div>' +
+              '<div class="topic-sub">' + t.sub + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="topic-arrow">' + SVG.arrowR + '</div>' +
+        '</div>';
+      card.onclick = function() { openDetail(idx, type); };
+      container.appendChild(card);
+    })(i, topics[i]);
+  }
+}
+
+// ============================================================
+// OPEN TOPIC DETAIL
+// ============================================================
+function openDetail(idx, type) {
+  var topics = type === 'math' ? mathTopics : indoTopics;
+  var t = topics[idx];
+  detailFrom = type;
+
+  // Breadcrumb
+  var sectionName = type === 'math' ? 'Matematika' : 'Bahasa Indonesia';
+  document.getElementById('detail-breadcrumb').innerHTML =
+    sectionName + ' &rsaquo; <span id="detail-breadcrumb-title">' + t.title + '</span>';
+
+  // Icon
+  var iconEl = document.getElementById('detail-icon');
+  iconEl.innerHTML = SVG[t.svgKey];
+  iconEl.className = 'detail-icon ' + type;
+
+  // Title & sub
+  document.getElementById('detail-title').textContent = t.title;
+  document.getElementById('detail-sub').textContent   = t.sub;
+
+  // Body
+  document.getElementById('detail-body').innerHTML = t.content;
+
+  // Back button style
+  var backBtns = document.querySelectorAll('.btn-back');
+  for (var i = 0; i < backBtns.length; i++) {
+    if (type === 'indo') {
+      backBtns[i].classList.add('indo');
+    } else {
+      backBtns[i].classList.remove('indo');
+    }
+  }
+
+  showPage('detail');
+}
+
+function goBackFromDetail() {
+  showPage(detailFrom);
+}
+
+// ============================================================
+// QUIZ LOGIC
+// ============================================================
+function startQuiz() {
+  currentQ     = 0;
+  score        = 0;
+  correctCount = 0;
+  wrongCount   = 0;
+  answered     = false;
+  showPage('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  var q = quizData[currentQ];
+  answered = false;
+
+  document.getElementById('q-current').textContent = currentQ + 1;
+  document.getElementById('q-total').textContent   = quizData.length;
+  document.getElementById('q-score').textContent   = score;
+
+  var pct = (currentQ / quizData.length) * 100;
+  document.getElementById('q-progress').style.width = pct + '%';
+
+  var badge = document.getElementById('q-badge');
+  badge.textContent = q.label;
+  badge.className   = 'q-badge ' + q.subject;
+
+  document.getElementById('q-text').textContent = q.question;
+
+  var optionsGrid = document.getElementById('q-options');
+  optionsGrid.innerHTML = '';
+  var letters = ['A', 'B', 'C', 'D'];
+  for (var i = 0; i < q.options.length; i++) {
+    (function(idx) {
+      var btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.id = 'opt-btn-' + idx;
+      btn.innerHTML = '<span class="opt-letter">' + letters[idx] + '</span>' + q.options[idx];
+      btn.onclick = function() { selectAnswer(idx); };
+      optionsGrid.appendChild(btn);
+    })(i);
+  }
+
+  // Reset hint visibility
+  document.getElementById('kbd-hint').style.display = 'flex';
+
+  var fb = document.getElementById('q-feedback');
+  fb.className = 'feedback-box';
+  fb.innerHTML = '';
+
+  var btnNext = document.getElementById('btn-next');
+  btnNext.className = 'btn-next';
+  btnNext.innerHTML = 'Soal Berikutnya <span class="kbd-space">SPACE</span>';
+
+  var card = document.getElementById('question-card');
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = 'slideIn .35s ease';
+}
+
+function selectAnswer(selectedIdx) {
+  if (answered) return;
+  answered = true;
+
+  var q       = quizData[currentQ];
+  var correct = q.answer;
+  var btns    = document.querySelectorAll('.option-btn');
+
+  for (var i = 0; i < btns.length; i++) btns[i].disabled = true;
+  btns[correct].classList.add('correct');
+
+  // Hide keyboard hint after answer
+  document.getElementById('kbd-hint').style.display = 'none';
+
+  var fb = document.getElementById('q-feedback');
+
+  if (selectedIdx === correct) {
+    score += 5;
+    correctCount++;
+    document.getElementById('q-score').textContent = score;
+    fb.className = 'feedback-box correct-fb';
+    fb.innerHTML =
+      '<div class="fb-title">' +
+        '<span class="fb-icon ok">' + SVG.check + '</span>' +
+        'Jawaban Benar! +5 poin' +
+      '</div>' +
+      q.explanation;
+  } else {
+    btns[selectedIdx].classList.add('wrong');
+    wrongCount++;
+    fb.className = 'feedback-box wrong-fb';
+    fb.innerHTML =
+      '<div class="fb-title">' +
+        '<span class="fb-icon err">' + SVG.cross + '</span>' +
+        'Jawaban Salah' +
+      '</div>' +
+      'Jawaban yang benar adalah: <strong>' + q.options[correct] + '</strong><br><br>' +
+      q.explanation;
+  }
+
+  var btnNext = document.getElementById('btn-next');
+  btnNext.className = 'btn-next visible';
+  var isLast = currentQ >= quizData.length - 1;
+  btnNext.innerHTML = (isLast ? 'Lihat Hasil' : 'Soal Berikutnya') +
+    ' <span class="kbd-space">SPACE</span>';
+}
+
+function nextQuestion() {
+  if (!answered) return;
+  currentQ++;
+  if (currentQ >= quizData.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ============================================================
+// KEYBOARD SHORTCUTS
+// ============================================================
+document.addEventListener('keydown', function(e) {
+  var quizPage = document.getElementById('page-quiz');
+  if (!quizPage || quizPage.style.display === 'none') return;
+
+  var key = e.key.toUpperCase();
+
+  // A B C D -> select answer
+  if (!answered && ['A', 'B', 'C', 'D'].indexOf(key) !== -1) {
+    var idx = ['A', 'B', 'C', 'D'].indexOf(key);
+    var btns = document.querySelectorAll('.option-btn');
+    if (btns.length > idx && !btns[idx].disabled) {
+      // Visual flash on the key letter
+      btns[idx].style.transform = 'scale(0.97)';
+      setTimeout(function() { btns[idx].style.transform = ''; }, 120);
+      selectAnswer(idx);
+    }
+    e.preventDefault();
+  }
+
+  // SPACE -> next question (only after answered)
+  if (e.code === 'Space' && answered) {
+    var btnNext = document.getElementById('btn-next');
+    if (btnNext && btnNext.classList.contains('visible')) {
+      // Brief button animation
+      btnNext.style.transform = 'scale(0.97)';
+      setTimeout(function() { btnNext.style.transform = ''; }, 120);
+      setTimeout(nextQuestion, 140);
+    }
+    e.preventDefault();
+  }
+});
+
+// ============================================================
+// SHOW RESULT
+// ============================================================
+function showResult() {
+  showPage('result');
+  var pct = Math.round((score / 100) * 100);
+  document.getElementById('result-pct').textContent  = pct + '%';
+  document.getElementById('res-total').textContent   = score;
+  document.getElementById('res-correct').textContent = correctCount;
+  document.getElementById('res-wrong').textContent   = wrongCount;
+
+  var deg = Math.round((pct / 100) * 360);
+  document.getElementById('score-ring').style.background =
+    'conic-gradient(var(--accent-math) ' + deg + 'deg, var(--border) ' + deg + 'deg)';
+
+  var gradeLetter = '-';
+  var gradeDesc   = '';
+  if (pct >= 90)      { gradeLetter = 'A  -  Sangat Baik';       gradeDesc = 'Luar biasa! Kamu menguasai materi dengan sangat baik.'; }
+  else if (pct >= 80) { gradeLetter = 'B  -  Baik';              gradeDesc = 'Hasil yang bagus! Sedikit lagi sempurna.'; }
+  else if (pct >= 70) { gradeLetter = 'C  -  Cukup';             gradeDesc = 'Perlu sedikit belajar lagi pada bagian yang salah.'; }
+  else if (pct >= 60) { gradeLetter = 'D  -  Kurang';            gradeDesc = 'Ayo belajar lebih rajin! Kamu pasti bisa lebih baik.'; }
+  else                { gradeLetter = 'E  -  Perlu Bimbingan';   gradeDesc = 'Pelajari ulang materi dan coba lagi ya!'; }
+
+  document.getElementById('result-grade-letter').textContent = gradeLetter;
+  document.getElementById('result-grade-desc').textContent   = gradeDesc;
+}
+
+function retryQuiz() { startQuiz(); }
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', function() {
+  buildTopics('math-topics', mathTopics, 'math');
+  buildTopics('indo-topics', indoTopics, 'indo');
+});
+</script>
+</body>
+</html>
